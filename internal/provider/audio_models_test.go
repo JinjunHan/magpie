@@ -260,3 +260,18 @@ func TestListUnread(t *testing.T) {
 		t.Error("a sign-in whose models are magpie's own")
 	}
 }
+
+func TestCodexSoundChatCatalog(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	a := Account{Agent: "codex", User: "sound@example.org"}
+	if err := catalog.SaveLiveAsked(accountModels("codex", a.User), CodexBase, codexVersion(), []catalog.Model{{ID: "gpt-5.5"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !a.Lists(CodexSound) {
+		t.Fatal("a cached list of chat models took the account out of Sound discovery")
+	}
+	if a.Lists("not-in-the-chat-list") {
+		t.Fatal("ignored a chat model list")
+	}
+}

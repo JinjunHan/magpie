@@ -143,7 +143,10 @@ func takeLocalPathKey(r *http.Request) *http.Request {
 	if !strings.HasPrefix(seg, localKeyPrefix) {
 		return r
 	}
-	if wslToken(seg, LocalKeyMade()) != Token {
+	// Codex Apps have their own key in this same shape. Strip it here,
+	// before logging. Only codexAppsHere accepts it, never localKeyed.
+	apps, ok := strings.CutPrefix(rest, "agent/codex")
+	if !(ok && codexAppsPrefix(apps) && LocalKeySegment(seg)) && wslToken(seg, LocalKeyMade()) != Token {
 		return r
 	}
 	r2 := r.Clone(context.WithValue(r.Context(), localPathKeyCtx{}, seg))
@@ -263,7 +266,7 @@ func keyless(r *http.Request) bool {
 // only which magpie answers (info: GET / and /v1, which every magpie on
 // this computer asks before it takes the port, older ones included).
 func keylessHere(r *http.Request) bool {
-	if keyless(r) {
+	if keyless(r) || codexAppsHere(r) {
 		return true
 	}
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {

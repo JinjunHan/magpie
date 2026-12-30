@@ -70,7 +70,7 @@ var keyModelRoutes = map[string]bool{
 	"POST " + NativePath + "{provider}/{path...}": true, "GET " + NativePath + "{provider}/{path...}": true,
 	"DELETE " + NativePath + "{provider}/{path...}": true, "PUT " + NativePath + "{provider}/{path...}": true,
 	"PATCH " + NativePath + "{provider}/{path...}": true,
-	CodexPath + "/": true, "GET " + CodexCatalogPath: true,
+	CodexPath + "/": true, "GET " + CodexCatalogPath: true, codexChatGPTPath + "/": true,
 	"GET /v1beta/models": true, "POST /v1beta/models/{call...}": true, "POST " + interactionsPath: true,
 	"POST " + interactionsQuotaPath: true,
 }
@@ -80,7 +80,7 @@ var keyModelRoutes = map[string]bool{
 // they made, the list of magpie's own, and their web search in Firecrawl's
 // shape.
 var keyMCPRoutes = map[string]bool{
-	"/mcp/{name}": true, "/mcp/run/{name}": true,
+	codexAppsPath: true, "/mcp/{name}": true, "/mcp/run/{name}": true,
 	"POST " + FirecrawlSearchPath: true, FirecrawlPath + "/": true,
 	SearchMCPPath: true, VisionMCPPath: true, ImageMCPPath: true, ImageMCPFiles + "{name}": true,
 	BrowserMCPPath: true, MemoryMCPPath: true, SessionsMCPPath: true, SettingsMCPPath: true, MailboxMCPPath: true, ArtifactsMCPPath: true,

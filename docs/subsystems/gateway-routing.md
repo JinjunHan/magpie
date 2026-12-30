@@ -7362,6 +7362,49 @@ on, masked, bounded and closed as a Realtime session's are
   provider and today's don't, and OMP's `/live` on a pooled ChatGPT
   account (both #4417).
 
+## Sound in Codex
+
+Codex 0.180 reaches Sound through its own Apps connection at
+`chatgpt_base_url` plus `/ps/mcp` (#11836). It omits the ChatGPT bearer on
+that loopback connection. The [opt-in](agent-wiring.md) supplies a separate
+local path key for `/agent/codex/backend-api`. [`codexAppsHere`](../../internal/gateway/codex_apps.go)
+checks the key, agent and local caller even with *Require a key here* off.
+A browser, LAN caller, WSL peer or named gateway key gets no access.
+`/backend-api/codex/` keeps its existing rules.
+
+- [`codexApp`](../../internal/gateway/codex_sound.go) signs the Apps session
+  with Codex's active ChatGPT account. Only its tools, notifications and
+  other apps reach the client, apart from Sound. Other ChatGPT endpoints
+  sharing this base require the client's own sign-in. The upstream origin
+  is fixed and redirects aren't followed.
+- At discovery, `soundAccounts` runs the media plan for `codex/codex-sound`,
+  respecting account routing, holds, caps and model restrictions. Free,
+  trial and unknown plans are excluded. The initialize reply asks Codex
+  to keep the catalog per connection. Otherwise simultaneous threads can
+  share one tools/list and leave the others without an account.
+  A second account gets its own session. Only the five Sound tools it
+  offers and their app name and description are taken from its list.
+  Subsequent calls check eligibility again. Generation and extension take
+  a lane, get a media route and are never replayed on another subscription.
+- [Session and job ownership](../../internal/gateway/codex_app_sessions.go)
+  is bounded and in memory. A local session expires after an hour idle.
+  A task or file can outlive the session for up to 24 hours under the same
+  login and workspace. An unknown task or unconfirmed continuation fails
+  locally. For [continuation uploads](../../internal/gateway/codex_sound_files.go)
+  only the Sound file registration and confirmation use the account.
+  Codex transfers the bytes itself. The gateway remembers a hash of the
+  confirmed download URL and never opens the URL. For a re-upload without
+  a thread id it can match the hash of a returned .dat name. That hint
+  picks an account for registration only. Calls still require a confirmed
+  file id and URL.
+
+`TestCodexSoundNative`, `TestCodexSoundPool`, `TestCodexSoundRespectsRouting`,
+`TestCodexSoundLoginChange`, `TestCodexSoundStateFile` and
+`TestCodexSoundKeyIsScoped` exercise discovery, signing, ownership and access
+through a local ChatGPT stand-in. `TestCodexSoundNoReplay` counts submissions.
+`TestCodexSoundPerConnection` and `TestCodexSoundSharedAppNames` cover
+Codex's catalog sharing and per-app metadata.
+
 ## A Skydive session's offer
 
 `POST /realtime/sd` (and `/v1/realtime/sd`) starts a session with ChatGPT's

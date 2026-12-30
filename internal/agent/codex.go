@@ -183,6 +183,7 @@ type codexTop struct {
 	Profile        any `toml:"profile"`
 	Profiles       any `toml:"profiles"`
 	Analytics      any `toml:"analytics"`
+	ChatGPTBaseURL any `toml:"chatgpt_base_url"`
 }
 
 // codexTopOf is the config at path as codexTop, decoded again only once the
@@ -718,9 +719,14 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 		return deskList()
 	}
 	var dropSubEffort func() error
-	// voice sends the WebSocket of a Codex voice call to magpie while it is
-	// Codex's provider, and takes that back where it isn't (codex_voice.go)
-	voice := func() error { return codexVoiceSync(at, path, asProvider()) }
+	// Keep voice calls and an opted-in Apps connection at this gateway.
+	// Only voice depends on magpie being Codex's model provider.
+	syncURLs := func() error {
+		if err := codexVoiceSync(at, path, asProvider()); err != nil {
+			return err
+		}
+		return codexSoundSync(at, path, routed())
+	}
 	// keep the effort valid for the model: one set that the model doesn't
 	// take becomes the model's nearest (xhigh on a group of high and max
 	// becomes max, codexcat.ModelDefault), not the middle of the road. One
@@ -756,7 +762,7 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 		if err := dropSubEffort(); err != nil {
 			return err
 		}
-		return voice()
+		return syncURLs()
 	}
 	// magpie as a provider Codex can name; its threads started on magpie do
 	// Codex's background compaction, as Settings has it (#2490): written
@@ -2163,7 +2169,7 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 			}
 			dropList()
 			forget(at.key("codex.model"), at.key("codex.effort"), at.key("codex.effort_set"), at.key("codex.provider"), at.key("codex.catalog"), at.key("codex.out"), at.key("codex.joined"), at.key("codex.beside"), at.key("codex.brought"))
-			if err := voice(); err != nil {
+			if err := syncURLs(); err != nil {
 				return err
 			}
 			return deskList()
@@ -2524,6 +2530,13 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 				}
 				took = true
 			}
+			if at.spell == nil && codexSoundAt(get(codexSoundKey)) {
+				if err := edit.DelTOMLTop(path, codexSoundKey); err != nil {
+					return false, err
+				}
+				forget(at.key(codexSoundMark))
+				took = true
+			}
 			if codexVoiceAt(get(codexVoiceKey)) {
 				if err := edit.DelTOMLTop(path, codexVoiceKey); err != nil {
 					return false, err
@@ -2574,7 +2587,7 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 				return err
 			}
 			// a config an older magpie wired gets it here, with no reconnect
-			if err := voice(); err != nil {
+			if err := syncURLs(); err != nil {
 				return err
 			}
 			// model_provider = "magpie" left with its table gone (taken by
@@ -3070,7 +3083,7 @@ func codexOn(at place, path, catalogPath, deskPath string) (a *Agent, threads fu
 		if err := codexMoveGateway(path, from, to); err != nil {
 			return err
 		}
-		return voice()
+		return syncURLs()
 	}
 	return a, threads
 }

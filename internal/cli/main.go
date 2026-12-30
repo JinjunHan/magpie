@@ -163,6 +163,7 @@ const usage = `magpie — one place to pick every agent's model
   magpie accounts switch-only agy-cli [on|off] picking an Antigravity CLI account signs agy and the Antigravity app in to it; magpie serves no requests on them
   magpie accounts auto-switch agy-cli [on|off] with switch-only on, sign agy in to the next account with room when the one it is on runs low (off by default)
   magpie accounts auto-switch <codex|claude> [on|off|soonest|in-order]  with switch-only on, sign the agent in to the next account with room when the one it is on runs low (on till turned off); soonest: to the one whose weekly allowance resets soonest
+  magpie accounts sound codex [on|off]        route native Codex Sound over enabled paid ChatGPT accounts on this computer
   magpie accounts apart claude [on|off]        keep every Claude account in magpie's own folders; Claude Code's sign-in here is never read or switched
   magpie accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]   the accounts the WorkBuddy app has been signed in to; switch signs the app in to one again, with no request through magpie
   magpie claude-code [install [--yes]|remove]   the Claude Code a Claude subscription runs; install downloads Anthropic's own build, checked against its manifest, for a server or container without one
@@ -731,6 +732,7 @@ func run(args []string) error {
 	// a Codex that reaches magpie for account failover alone is handed
 	// only its own models (#1385)
 	gateway.CodexOwnOnly = agent.CodexOwnOnly
+	gateway.CodexSoundKey = agent.CodexSoundKey
 	// what magpie doctor asks this one of the agents set to it
 	gateway.DoctorAgents, gateway.DoctorAgentModels = agent.Doctor, agent.DoctorModels
 	// a Claude Code or Claude Desktop whose user turned its tool search

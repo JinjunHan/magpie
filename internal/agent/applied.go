@@ -1140,6 +1140,13 @@ func (a *Agent) Disconnect() (err error) {
 		return a.Native.Execute(plan)
 	}
 	if !a.Wired() {
+		// A base URL the user set by hand isn't ours to take out.
+		// They can still have opted into native Sound separately.
+		if a.ID == "codex" && stashShared()[codexSoundMark] != "" {
+			if err := SetCodexSound(false); err != nil {
+				return err
+			}
+		}
 		// nothing of magpie's in its config, but what magpie remembers
 		// setting would still show it changed outside magpie, among those
 		// connected: that goes, as at the end of a Disconnect (Alex on

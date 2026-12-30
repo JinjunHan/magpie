@@ -824,6 +824,8 @@ type Server struct {
 	// codexLeads is the model each Codex conversation's own turns last
 	// went on, for its side calls to follow (codexFollowTo)
 	codexLeads codexLeads
+	// The account behind each native Codex Apps session and Sound task.
+	codexApps codexAppSessions
 	// t3Leads is the model each Claude Code session T3 Code runs last
 	// asked for on a turn of its own, for its side calls to follow
 	// (t3ThreadTo)
@@ -1747,6 +1749,8 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc(HubMCPPath+"{agent}", s.hubMCP)
 	mux.HandleFunc(HubMCPAll, s.hubMCP)
 	mux.HandleFunc(CodexPath+"/", s.codexBackend)
+	mux.HandleFunc(codexAppsPath, s.codexApp)
+	mux.HandleFunc(codexChatGPTPath+"/", s.codexCompanion)
 	mux.HandleFunc("GET "+CodexCatalogPath, s.codexCatalog)
 	mux.HandleFunc("GET /v1beta/models", s.geminiModels)
 	mux.HandleFunc("POST /v1beta/models/{call...}", s.gemini)

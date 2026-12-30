@@ -3201,6 +3201,24 @@ that one has left is lost first (`magpie accounts auto-switch
 X). An account whose 5 hours are used up, or that is past the limit you
 set it, is passed over either way.
 
+**Sound in Codex** (#11836) uses Codex's built-in Apps connection. Sign
+Codex in to ChatGPT, enable Apps and connect it to magpie on this computer.
+With account routing on, run `magpie accounts sound codex on` and restart
+Codex. Run `magpie accounts sound codex` to check the setting. It starts off.
+An API key alone or the switch-only setting won't do.
+
+Codex has one `chatgpt_base_url` for all its apps. Turning Sound on sends
+those requests through the local gateway too. The other apps stay on the
+current ChatGPT sign-in. Sound uses the ordinary account order and limits
+among enabled paid accounts that offer it. No separate MCP server is needed.
+A `chatgpt_base_url` you set yourself is left alone.
+
+Keep magpie running until you have the result. It remembers which account
+made a task or owns a continuation file in memory for up to a day. It won't
+guess a lost task's account or submit a generation again after an error.
+To undo the change, run `magpie accounts sound codex off` and restart Codex.
+Disconnecting Codex also removes the address magpie wrote.
+
 Pi's own ChatGPT login (its `openai-codex` entry in `auth.json` under
 `PI_CODING_AGENT_DIR`, else `~/.pi/agent`) can be signed in to a saved
 ChatGPT account too (ErEbus on Discord): tick *Use in Pi* under ⋯ on its

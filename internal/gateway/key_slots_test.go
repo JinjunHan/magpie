@@ -24,6 +24,9 @@ import (
 // this nor keySlotRoutes fails TestKeySlotEveryRoute, so a new one is
 // judged.
 var keySlotFree = []string{
+	// Native Codex Apps require their own loopback key, never a gateway
+	// key. Sound generation and extension take the account's lane.
+	codexAppsPath, codexChatGPTPath + "/",
 	"POST /api/show", "POST /v1/magpie/usage/requests", "POST " + provider.RemoteRefreshPath,
 	"POST " + provider.RemoteCodexResetPath, "POST " + StatuslinePath, "POST " + KeysPath,
 	"DELETE " + KeysPath + "/{id}", "POST " + OIDCKeysPath, "POST " + provider.RemoteProvePath,

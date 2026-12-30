@@ -30,6 +30,7 @@ import (
 // `magpie accounts switch-only <codex|claude|agy-cli> [on|off]`
 // `magpie accounts auto-switch <codex|claude|agy-cli> [on|off]`, and
 // soonest or in-order for codex and claude
+// `magpie accounts sound codex [on|off]`
 // `magpie accounts auto-continue codex [on|off|<word>]`
 // `magpie accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]`
 // — the subscriptions magpie remembers, how much of each one's allowance is
@@ -38,7 +39,7 @@ func accountsCmd(args []string) error {
 	if len(args) > 1 && args[1] == "discovery" {
 		return accountsDiscoveryCmd(args[2:])
 	}
-	const usage = "usage: magpie accounts [claude|codex|grok|copilot|gemini|antigravity|zed|factory|mimo|<plugin>] [--json] | magpie accounts add <claude|codex|gemini|antigravity|zed|factory|mimo|<plugin>> | magpie accounts add copilot [--host <name>.ghe.com] | magpie accounts import <codex|claude|antigravity|factory|<plugin>> <file>... [--yes] | magpie accounts import codex <file>... --access-only [--yes] | magpie accounts access-only codex <email> [on|off] | magpie accounts pi [<email>|next|off|auto [on|off]|pool [all|<email>...]] | magpie accounts refresh [--json] | magpie accounts checkin [--json] | magpie accounts switch|forget <claude|codex|gemini|antigravity|zed|factory|mimo|<plugin>> <email> | magpie accounts switch <claude|codex> next | magpie accounts switch|forget copilot <login>[@<name>.ghe.com] [--host <name>.ghe.com] | magpie accounts project <gemini|antigravity> <email> <gcp-project-id> | magpie accounts alias <agent|<plugin>> <email> [<name>|--clear] | magpie accounts switch-only <codex|claude|agy-cli> [on|off] | magpie accounts auto-switch <codex|claude|agy-cli> [on|off] | magpie accounts auto-continue codex [on|off|<word>] | magpie accounts apart claude [on|off] | magpie accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]"
+	const usage = "usage: magpie accounts [claude|codex|grok|copilot|gemini|antigravity|zed|factory|mimo|<plugin>] [--json] | magpie accounts add <claude|codex|gemini|antigravity|zed|factory|mimo|<plugin>> | magpie accounts add copilot [--host <name>.ghe.com] | magpie accounts import <codex|claude|antigravity|factory|<plugin>> <file>... [--yes] | magpie accounts import codex <file>... --access-only [--yes] | magpie accounts access-only codex <email> [on|off] | magpie accounts pi [<email>|next|off|auto [on|off]|pool [all|<email>...]] | magpie accounts refresh [--json] | magpie accounts checkin [--json] | magpie accounts switch|forget <claude|codex|gemini|antigravity|zed|factory|mimo|<plugin>> <email> | magpie accounts switch <claude|codex> next | magpie accounts switch|forget copilot <login>[@<name>.ghe.com] [--host <name>.ghe.com] | magpie accounts project <gemini|antigravity> <email> <gcp-project-id> | magpie accounts alias <agent|<plugin>> <email> [<name>|--clear] | magpie accounts switch-only <codex|claude|agy-cli> [on|off] | magpie accounts auto-switch <codex|claude|agy-cli> [on|off] | magpie accounts sound codex [on|off] | magpie accounts auto-continue codex [on|off|<word>] | magpie accounts apart claude [on|off] | magpie accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]"
 	agentID := func(s string) (string, error) {
 		switch strings.ToLower(s) {
 		case "claude", "cc":
@@ -136,6 +137,9 @@ func accountsCmd(args []string) error {
 	}
 	if len(args) > 1 && args[1] == "auto-switch" {
 		return autoSwitchCmd(args[2:])
+	}
+	if len(args) > 1 && args[1] == "sound" {
+		return codexSoundCmd(args[2:])
 	}
 	if len(args) > 1 && args[1] == "auto-continue" {
 		return autoContinueCmd(args[2:])
@@ -1780,6 +1784,27 @@ func appSignInCmd(args []string) error {
 		fmt.Println(green.Render("✓"), "magpie no longer keeps", args[2])
 	default:
 		return fmt.Errorf("%s", usage)
+	}
+	return nil
+}
+
+// codexSoundCmd never prints chatgpt_base_url: it carries a local key.
+func codexSoundCmd(args []string) error {
+	if len(args) < 1 || len(args) > 2 || args[0] != "codex" || len(args) == 2 && args[1] != "on" && args[1] != "off" {
+		return fmt.Errorf("usage: magpie accounts sound codex [on|off]")
+	}
+	if len(args) == 2 {
+		if err := agent.SetCodexSound(args[1] == "on"); err != nil {
+			return err
+		}
+	}
+	if agent.CodexSoundOn() {
+		fmt.Println("on · Codex Apps use this gateway. Sound uses enabled paid ChatGPT accounts. Other apps stay on the current sign-in.")
+	} else {
+		fmt.Println("off · magpie does not route Codex Sound")
+	}
+	if len(args) == 2 {
+		fmt.Println("Restart Codex for the change to take effect.")
 	}
 	return nil
 }

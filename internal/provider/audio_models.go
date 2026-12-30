@@ -13,6 +13,11 @@ import (
 // stands for it, just as GPT Image does for ChatGPT image generation.
 const CodexTranscriber = "codex-transcribe"
 
+// CodexSound names native Sound requests for account routing. Only
+// Apps discovery can tell whether an account offers the tools. Codex's
+// chat model catalog never lists them and no audio API model is added.
+const CodexSound = "codex-sound"
+
 // TranscribesCodex reports whether p is a ChatGPT (Codex) account whose
 // backend serves dictation at /backend-api/transcribe.
 func (p *Provider) TranscribesCodex() bool {

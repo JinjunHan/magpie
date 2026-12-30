@@ -890,7 +890,7 @@ func lanGuard(next http.Handler) http.Handler {
 				return
 			}
 			if access.Caller(r.Context()).KeyID == "" {
-				log.Printf("refused %s %s from %s: no key, and one is asked on this computer", r.Method, r.URL.Path, PeerText(r))
+				log.Printf("refused %s %s from %s: no key, and one is asked on this computer", r.Method, HideLocalKey(r.URL.Path), PeerText(r))
 				writeError(w, provider.Chat, http.StatusUnauthorized, keyHereRefused(r))
 				return
 			}

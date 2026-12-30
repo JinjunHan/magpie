@@ -64,9 +64,14 @@ func codexVoiceSync(at place, path string, provider bool) error {
 	if provider && !onAnotherMachine(at.gw()) {
 		want = codexVoiceURL(at.gw())
 	}
-	mark := at.key(codexVoiceMark)
+	return codexManagedURL(at, path, codexVoiceKey, at.key(codexVoiceMark), want)
+}
+
+// codexManagedURL keeps the exact address magpie wrote. Another value
+// belongs to the user even when it points at the same gateway.
+func codexManagedURL(at place, path, key, mark, want string) error {
 	was := at.stashShared()[mark]
-	cur, set := edit.GetTOMLTop(path, codexVoiceKey)
+	cur, set := edit.GetTOMLTop(path, key)
 	switch {
 	case set && (was == "" || cur != was):
 		// the user's own, or changed by them since
@@ -85,14 +90,14 @@ func codexVoiceSync(at place, path string, provider bool) error {
 		// the mark goes once the key is seen gone: forgotten here, a
 		// config put back as it was (edit.Atomically, by what fails after
 		// this) would hold magpie's value as the user's, for good
-		return edit.DelTOMLTop(path, codexVoiceKey)
+		return edit.DelTOMLTop(path, key)
 	}
 	// marked first: written with no mark it would read as the user's, and
 	// never be taken out again
 	if err := at.stashSave(mark, want, func(err error) error { return err }); err != nil {
 		return err
 	}
-	if err := edit.SetTOMLTop(path, edit.KV{Path: codexVoiceKey, Value: want}); err != nil {
+	if err := edit.SetTOMLTop(path, edit.KV{Path: key, Value: want}); err != nil {
 		at.stash(map[string]string{mark: was})
 		return err
 	}
