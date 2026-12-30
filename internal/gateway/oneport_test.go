@@ -15,7 +15,8 @@ import (
 // Every route Handler registers is either a client route `magpie web`'s
 // port hands to the gateway (ClientPath), or one named here that stays on
 // the gateway's port alone: its info page at /, the /api/* routes (the
-// page's own namespace there), the Claude helper's callbacks under
+// page's own namespace there), Codex's local Apps connection and
+// companion requests, the Claude helper's callbacks under
 // /_magpie/, and the artifacts' assets under /_blob/ and each page's
 // _api, which are this computer's alone (artifactBlob, the runtime)
 // while the page's port is the one put behind a proxy. An artifact's page
@@ -32,6 +33,7 @@ func TestClientPathCoversHandler(t *testing.T) {
 		p := strings.NewReplacer("{$}", "", "{id...}", "x", "{call...}", "x", "{id}", "x", "{token}", "x", "{name}", "x", "{agent}", "x", "{ref}", "x", "{path...}", "x").Replace(pat)
 		n++
 		stays := p == "/" || strings.HasPrefix(p, "/api/") || strings.HasPrefix(p, "/_magpie/") || strings.HasPrefix(p, artifactBlobPath) ||
+			p == codexChatGPTPath+"/" || p == codexAppsPath ||
 			strings.HasPrefix(p, ArtifactPagePath) && strings.Contains(p, "/"+artifactAPIDir)
 		if ClientPath(p) == stays {
 			t.Errorf("%s (%s): ClientPath %v", pat, p, ClientPath(p))
@@ -39,6 +41,16 @@ func TestClientPathCoversHandler(t *testing.T) {
 	}
 	if n < 60 {
 		t.Fatalf("found %d routes in Handler", n)
+	}
+}
+
+// Apps and uploads require this computer's dedicated address. They do
+// not join the Codex model routes on the web port or LazyCat's public list.
+func TestCodexSoundGatewayPortOnly(t *testing.T) {
+	for _, path := range []string{"/backend-api/ps/mcp", "/backend-api/files", "/backend-api/wham/usage"} {
+		if ClientPath(path) {
+			t.Errorf("offered %s on the page port", path)
+		}
 	}
 }
 
